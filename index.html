@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VIVISION — LinkedIn Autopilot</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#060606; --bg2:#0f0f0f; --surface:#111111; --surface2:#161616;
+  --text:#f4f2ec; --muted:#9a978f; --faint:#5c5a54;
+  --yellow:#FFCF00; --green:#2ecc71; --red:#ff5c5c;
+  --font:"Helvetica Neue",Inter,Helvetica,Arial,sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:auto}
+body{background:var(--bg);color:var(--text);font-family:var(--font);-webkit-font-smoothing:antialiased;font-size:16px;line-height:1.5}
+::selection{background:var(--yellow);color:#000}
+a{color:var(--text);text-decoration:none}
+a:hover{color:var(--yellow)}
+button{font-family:inherit;cursor:pointer}
+h1,h2,h3{letter-spacing:-0.02em;font-weight:700}
+
+/* micro label */
+.micro{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+
+/* fields — borderless, bottom-line */
+.field{display:flex;flex-direction:column;gap:8px}
+.field label{font-size:11px;font-weight:600;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted)}
+.field input,.field select,.field textarea{
+  appearance:none;background:var(--surface);border:0;border-bottom:1px solid #232323;
+  color:var(--text);font-family:inherit;font-size:16px;padding:13px 14px;border-radius:6px 6px 0 0;
+  transition:border-color .25s,box-shadow .25s;min-height:48px;width:100%;
+}
+.field textarea{resize:vertical;min-height:96px;line-height:1.55}
+.field select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%239a978f' fill='none' stroke-width='1.5'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;padding-right:36px;cursor:pointer}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-bottom-color:var(--yellow);box-shadow:0 10px 24px -14px rgba(255,207,0,.35)}
+.field input::placeholder,.field textarea::placeholder{color:var(--faint)}
+.hint{font-size:12.5px;color:var(--faint)}
+.counter{font-size:12px;color:var(--faint);text-align:right;font-variant-numeric:tabular-nums}
+.counter.over{color:var(--red)}
+
+/* segmented control */
+.seg{display:flex;background:var(--surface);border-radius:8px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:44px;border:0;background:transparent;color:var(--muted);font-size:14px;font-weight:600;border-radius:6px;transition:background .2s,color .2s}
+.seg button[aria-pressed="true"]{background:var(--surface2);color:var(--yellow)}
+
+/* day chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{min-height:44px;min-width:52px;padding:0 14px;border:0;border-radius:999px;background:var(--surface);color:var(--muted);font-size:13.5px;font-weight:600;transition:background .2s,color .2s,transform .15s}
+.chips button:hover{color:var(--text)}
+.chips button[aria-pressed="true"]{background:var(--yellow);color:#000}
+
+/* time rows for custom */
+.time-rows{display:flex;flex-direction:column;gap:10px}
+.time-row{display:flex;align-items:center;gap:16px;background:var(--surface);border-radius:6px;padding:6px 6px 6px 16px}
+.time-row .day-name{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;min-width:44px}
+.time-row input{background:var(--surface2);border:0;border-bottom:1px solid #232323;color:var(--text);font-family:inherit;font-size:15px;padding:9px 12px;border-radius:5px 5px 0 0;min-height:44px}
+.time-row input:focus{outline:none;border-bottom-color:var(--yellow)}
+
+/* buttons */
+.btn-primary{display:inline-flex;align-items:center;justify-content:center;gap:10px;background:var(--yellow);color:#000;border:0;border-radius:8px;font-size:15.5px;font-weight:700;letter-spacing:-0.01em;padding:0 32px;min-height:52px;transition:transform .2s,box-shadow .2s,filter .2s}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px -12px rgba(255,207,0,.45)}
+.btn-primary:active{transform:translateY(0)}
+.btn-primary[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-quiet{background:none;border:0;color:var(--muted);font-size:14px;font-weight:500;padding:10px 4px;min-height:44px;transition:color .2s}
+.btn-quiet:hover{color:var(--yellow)}
+.btn-ghost{display:inline-flex;align-items:center;justify-content:center;background:var(--surface2);color:var(--text);border:0;border-radius:8px;font-size:14px;font-weight:600;padding:0 22px;min-height:44px;transition:background .2s,color .2s}
+.btn-ghost:hover{background:#1e1e1e;color:var(--yellow)}
+
+/* status chips */
+.chip{display:inline-flex;align-items:center;gap:8px;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;padding:7px 14px;border-radius:999px;background:var(--surface2)}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.chip.ok{color:var(--green)}.chip.ok .dot{background:var(--green)}
+.chip.bad{color:var(--red)}.chip.bad .dot{background:var(--red)}
+.chip.warn{color:var(--yellow)}.chip.warn .dot{background:var(--yellow)}
+.chip.active .dot{animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 0 rgba(46,204,113,.5)}50%{box-shadow:0 0 0 6px rgba(46,204,113,0)}}
+
+/* form messages */
+.msg{font-size:14px;padding:12px 16px;border-radius:6px;display:none}
+.msg.show{display:block}
+.msg.error{background:rgba(255,92,92,.08);color:var(--red)}
+.msg.success{background:rgba(46,204,113,.08);color:var(--green)}
+
+/* reveal animation */
+.reveal{opacity:0;transform:translateY(18px);animation:rise .7s cubic-bezier(.22,1,.36,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+.d1{animation-delay:.08s}.d2{animation-delay:.16s}.d3{animation-delay:.24s}.d4{animation-delay:.32s}.d5{animation-delay:.4s}
+
+/* LinkedIn accents */
+.li-badge{display:inline-flex;align-items:center;justify-content:center;width:0.92em;height:0.92em;background:#0A66C2;border-radius:0.16em;vertical-align:-0.08em;margin-right:0.18em}
+.li-badge svg{width:66%;height:66%;display:block}
+.li-word{color:#4C9FE8}
+.btn-linkedin{display:inline-flex;align-items:center;justify-content:center;gap:12px;background:#0A66C2;color:#fff;border:0;border-radius:8px;font-size:15.5px;font-weight:700;letter-spacing:-0.01em;padding:0 32px;min-height:52px;transition:transform .2s,box-shadow .2s,background .2s}
+.btn-linkedin:hover{transform:translateY(-2px);background:#1273d4;box-shadow:0 14px 34px -12px rgba(10,102,194,.55);color:#fff}
+.btn-linkedin svg{width:18px;height:18px}
+
+/* marker highlight */
+.mark{position:relative;white-space:nowrap}
+.mark::before{content:"";position:absolute;left:-3%;right:-3%;top:12%;bottom:6%;background:var(--yellow);z-index:-1;transform:scaleX(0);transform-origin:left;animation:markIn .6s .9s cubic-bezier(.22,1,.36,1) forwards}
+.mark{color:var(--text)}
+.mark.marked{color:#000;transition:color .2s .3s}
+@keyframes markIn{to{transform:scaleX(1)}}
+
+@media (prefers-reduced-motion:reduce){
+  .reveal{opacity:1;transform:none;animation:none}
+  .mark::before{animation:none;transform:scaleX(1)}
+  .chip.active .dot{animation:none}
+  *{transition:none !important}
+}
+
+/* ------- LANDING layout ------- */
+#view-landing{display:grid;grid-template-columns:minmax(380px,44%) 1fr;min-height:100vh}
+.brand-panel{background:var(--bg);padding:56px 64px;display:flex;flex-direction:column;justify-content:space-between;position:sticky;top:0;height:100vh}
+.wordmark{font-size:20px;font-weight:800;letter-spacing:.28em}
+.wordmark em{color:var(--yellow);font-style:normal}
+.brand-panel h1{font-size:clamp(40px,4.6vw,64px);line-height:1.03;letter-spacing:-0.03em;font-weight:800;margin:24px 0 0}
+.props{display:flex;flex-direction:column;gap:26px;margin-top:56px}
+.prop{max-width:400px}
+.prop .k{color:var(--yellow);font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+.prop p{color:var(--muted);font-size:15.5px;margin-top:6px}
+.brand-foot{color:var(--faint);font-size:12.5px;letter-spacing:.06em}
+.form-panel{background:var(--bg2);padding:72px clamp(28px,7vw,110px) 96px}
+.form-panel .lead{max-width:560px}
+.form-panel h2{font-size:26px;margin-bottom:6px}
+.form-panel .lead p{color:var(--muted);font-size:15px}
+#setup-form{max-width:560px;display:flex;flex-direction:column;gap:36px;margin-top:44px}
+.form-section{display:flex;flex-direction:column;gap:22px}
+.form-section > .micro{color:var(--yellow);padding-bottom:2px}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.submit-row{display:flex;flex-direction:column;gap:14px;margin-top:8px}
+
+/* tooltip */
+.tip-wrap{position:relative;display:inline-flex}
+.tip-btn{width:20px;height:20px;border-radius:50%;border:0;background:var(--surface2);color:var(--muted);font-size:11px;font-weight:700;line-height:1;display:inline-flex;align-items:center;justify-content:center}
+.tip-btn:hover,.tip-btn:focus{color:var(--yellow);outline:none}
+.tip{position:absolute;bottom:calc(100% + 10px);left:50%;transform:translateX(-50%) translateY(4px);background:#1c1c1c;color:var(--text);font-size:12.5px;font-weight:400;letter-spacing:0;text-transform:none;line-height:1.5;padding:10px 14px;border-radius:6px;width:230px;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:10;box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.tip-wrap:hover .tip,.tip-btn:focus + .tip{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* success state */
+#setup-success{display:none;max-width:560px;margin-top:64px;text-align:left}
+#setup-success.show{display:block}
+.seal{width:88px;height:88px;border-radius:50%;background:var(--yellow);display:flex;align-items:center;justify-content:center;margin-bottom:32px}
+.seal svg{width:38px;height:38px}
+#setup-success h2{font-size:32px;letter-spacing:-0.025em;margin-bottom:12px}
+#setup-success p{color:var(--muted);font-size:15.5px;max-width:440px;margin-bottom:36px}
+
+/* ------- LOGIN ------- */
+#view-login{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+#view-login.show{display:flex}
+.login-card{width:100%;max-width:400px;background:var(--bg2);border-radius:14px;padding:52px 44px}
+.login-card .wordmark{font-size:15px}
+.login-card h2{font-size:24px;margin:28px 0 4px}
+.login-card .sub{color:var(--muted);font-size:14px;margin-bottom:34px}
+#login-form{display:flex;flex-direction:column;gap:20px}
+.login-foot{margin-top:28px;text-align:center;display:flex;flex-direction:column;gap:10px}
+.login-foot a,.login-foot button{color:var(--faint);font-size:13.5px;background:none;border:0;font-family:inherit}
+.login-foot a:hover,.login-foot button:hover{color:var(--yellow)}
+.auth-view{display:none;min-height:100vh;align-items:center;justify-content:center;padding:24px}
+.auth-view.show{display:flex}
+.code-input{letter-spacing:10px;font-size:24px;text-align:center;font-weight:700}
+input[readonly]{opacity:.55;cursor:not-allowed}
+
+/* ------- DASHBOARD ------- */
+#view-dash{display:none;min-height:100vh;background:var(--bg)}
+#view-dash.show{display:block}
+.dash-inner{max-width:880px;margin:0 auto;padding:56px clamp(20px,5vw,48px) 120px}
+.dash-top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:64px}
+.dash-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:56px}
+.dash-head h1{font-size:clamp(34px,4.5vw,48px);letter-spacing:-0.03em;font-weight:800}
+.dash-head .who{color:var(--muted);font-size:14.5px;margin-top:10px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.dash-actions{display:flex;align-items:center;gap:8px}
+.kv{display:grid;grid-template-columns:200px 1fr;row-gap:0;column-gap:32px;max-width:720px}
+.kv > div{padding:15px 0;border-bottom:1px solid #161616}
+.kv .k{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);padding-top:18px}
+.kv .v{font-size:15.5px;color:var(--text);overflow-wrap:anywhere}
+.section-h{display:flex;align-items:baseline;gap:16px;margin:80px 0 28px}
+.section-h h2{font-size:20px}
+.section-h .micro{color:var(--faint)}
+#edit-wrap{display:none;max-width:560px}
+#edit-wrap.show{display:block}
+#edit-form{display:flex;flex-direction:column;gap:36px}
+.edit-actions{display:flex;align-items:center;gap:18px}
+/* posts */
+.posts{display:flex;flex-direction:column}
+.post{padding:28px 0;border-bottom:1px solid #161616;display:flex;flex-direction:column;gap:12px}
+.post-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.post-date{color:var(--faint);font-size:13px;letter-spacing:.04em}
+.post p{color:#cfccc4;font-size:15px;line-height:1.65;max-width:640px}
+.post .err{color:var(--red);font-size:13.5px}
+.post a.view{color:var(--yellow);font-size:14px;font-weight:600}
+.post a.view:hover{text-decoration:underline}
+.empty{color:var(--faint);font-size:15px;padding:40px 0}
+
+/* responsive */
+@media (max-width:920px){
+  #view-landing{grid-template-columns:1fr}
+  .brand-panel{position:static;height:auto;padding:48px 28px 40px}
+  .props{margin-top:36px;gap:18px}
+  .brand-foot{display:none}
+  .form-panel{padding:48px 24px 80px}
+  .two-col{grid-template-columns:1fr}
+  .kv{grid-template-columns:1fr}
+  .kv .k{border-bottom:0;padding-bottom:2px}
+  .kv .v{padding-top:2px}
+  .dash-head{flex-direction:column;align-items:flex-start}
+}
+</style>
+</head>
+<body>
+
+<!-- ============ LANDING ============ -->
+<main id="view-landing">
+  <aside class="brand-panel">
+    <div>
+      <div class="wordmark reveal">VIVISION<em>.</em></div>
+      <h1 class="reveal d1">Your <span class="li-word">LinkedIn</span>,<br>on <span class="mark" id="markword">autopilot</span>.</h1>
+      <div class="props">
+        <div class="prop reveal d2">
+          <div class="k">Written for you</div>
+          <p>Posts crafted in your voice, on your themes — no blank page, ever.</p>
+        </div>
+        <div class="prop reveal d3">
+          <div class="k">Published on schedule</div>
+          <p>Daily, weekly, or your own custom cadence. Set it once.</p>
+        </div>
+        <div class="prop reveal d4">
+          <div class="k">Consistently on-brand</div>
+          <p>Tone, goals and guardrails you define. Reviewed by nobody, trusted by everyone.</p>
+        </div>
+      </div>
+    </div>
+    <div class="brand-foot">VIVISION · vivision.ca · Business growth, engineered.</div>
+  </aside>
+
+  <section class="form-panel">
+    <div id="setup-wrap">
+      <div class="lead reveal d2">
+        <h2>Set up your autopilot</h2>
+        <p>Two minutes now. A presence that compounds forever.</p>
+      </div>
+      <form id="setup-form" class="reveal d3" novalidate>
+        <div class="form-section">
+          <div class="micro">Basics</div>
+          <div class="two-col">
+            <div class="field">
+              <label for="f-language">Language &amp; region</label>
+              <select id="f-language" data-name="language"></select>
+            </div>
+            <div class="field">
+              <label for="f-timezone">Time zone</label>
+              <select id="f-timezone" data-name="timezone"></select>
+            </div>
+          </div>
+          <div class="field">
+            <label for="f-email">Email</label>
+            <input id="f-email" type="email" required autocomplete="email" placeholder="you@company.com">
+          </div>
+        </div>
+
+        <div class="form-section">
+          <div class="micro">Posting schedule</div>
+          <div data-schedule></div>
+        </div>
+
+        <div class="form-section">
+          <div class="micro">Content</div>
+          <div class="field">
+            <label for="f-topic" style="display:flex;align-items:center;gap:8px">Content topic
+              <span class="tip-wrap">
+                <button type="button" class="tip-btn" aria-label="What is a content topic?">?</button>
+                <span class="tip" role="tooltip">The core subject your posts revolve around — e.g. “B2B sales leadership” or “bootstrapped SaaS growth”.</span>
+              </span>
+            </label>
+            <input id="f-topic" type="text" data-name="content_type" placeholder="e.g. B2B growth strategy">
+          </div>
+          <div class="field">
+            <label for="f-goal">Main goal</label>
+            <textarea id="f-goal" data-name="goal" rows="3" placeholder="What should these posts achieve for you?"></textarea>
+            <div class="counter" data-counter-for="goal">0 / 120 words</div>
+          </div>
+          <div class="field">
+            <label for="f-tone">Tone</label>
+            <select id="f-tone" data-name="tone">
+              <option value="professional">Professional</option>
+              <option value="conversational">Conversational</option>
+              <option value="bold">Bold</option>
+              <option value="friendly">Friendly</option>
+              <option value="inspirational">Inspirational</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="f-theme">Theme of contents</label>
+            <textarea id="f-theme" data-name="theme" rows="5" placeholder="The angles, stories and recurring ideas your posts should draw from."></textarea>
+            <div class="counter" data-counter-for="theme">0 / 500 words</div>
+          </div>
+          <div class="field">
+            <label for="f-additional">Additional instructions <span style="color:var(--faint);text-transform:none;letter-spacing:0;font-weight:400">— optional</span></label>
+            <textarea id="f-additional" data-name="additional" rows="3" placeholder="Anything the writer should know or avoid."></textarea>
+          </div>
+        </div>
+
+        <div class="submit-row">
+          <div class="msg error" id="setup-error"></div>
+          <button type="submit" class="btn-primary" id="setup-submit">Save configuration</button>
+          <span class="hint">Already set up? <a href="#dashboard" style="color:var(--muted);text-decoration:underline;text-underline-offset:3px">Open your dashboard</a></span>
+        </div>
+      </form>
+    </div>
+
+    <div id="setup-success">
+      <div class="seal reveal">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4.5 12.5l5 5 10-11" stroke="#000" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <h2 class="reveal d1">Configuration saved.</h2>
+      <p class="reveal d2">One last step — connect your LinkedIn account so your autopilot can publish on your behalf.</p>
+      <a id="connect-btn" class="btn-linkedin reveal d3" href="#" style="text-decoration:none"><svg viewBox="0 0 24 24" fill="#fff" aria-hidden="true"><path d="M4.98 3.5a2.5 2.5 0 1 1 0 5 2.5 2.5 0 0 1 0-5zM3 9h4v12H3zM9 9h3.8v1.7h.05c.53-1 1.83-2.05 3.77-2.05C20.6 8.65 21.5 11 21.5 14v7h-4v-6.2c0-1.48-.03-3.38-2.06-3.38-2.06 0-2.38 1.6-2.38 3.27V21H9z"/></svg>Connect LinkedIn</a>
+    </div>
+  </section>
+</main>
+
+<!-- ============ LOGIN ============ -->
+<div id="view-login">
+  <div class="login-card reveal">
+    <div class="wordmark">VIVISION<em>.</em></div>
+    <h2>Welcome back</h2>
+    <p class="sub">Sign in to manage your autopilot.</p>
+    <form id="login-form" novalidate>
+      <div class="field">
+        <label for="l-email">Email</label>
+        <input id="l-email" type="email" required autocomplete="email">
+      </div>
+      <div class="field">
+        <label for="l-password">Password</label>
+        <input id="l-password" type="password" required autocomplete="current-password">
+      </div>
+      <div class="msg success" id="login-success"></div>
+      <div class="msg error" id="login-error"></div>
+      <button type="submit" class="btn-primary" id="login-submit">Sign in</button>
+    </form>
+    <div class="login-foot">
+      <button type="button" id="goto-signup">New here? <span style="color:var(--yellow)">Create an account</span></button>
+      <button type="button" id="goto-forgot">Forgot password?</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ SIGNUP ============ -->
+<div id="view-signup" class="auth-view">
+  <div class="login-card reveal">
+    <div class="wordmark">VIVISION<em>.</em></div>
+    <h2>Create your account</h2>
+    <p class="sub">Start your 14-day free trial. No card needed.</p>
+    <form id="signup-form" novalidate>
+      <div class="field">
+        <label for="s-email">Email</label>
+        <input id="s-email" type="email" required autocomplete="email" placeholder="you@company.com">
+      </div>
+      <div class="field">
+        <label for="s-password">Password</label>
+        <input id="s-password" type="password" required autocomplete="new-password" placeholder="At least 6 characters">
+      </div>
+      <div class="msg error" id="signup-error"></div>
+      <button type="submit" class="btn-primary" id="signup-submit">Create account</button>
+    </form>
+    <div class="login-foot">
+      <button type="button" id="signup-to-login">Already have an account? <span style="color:var(--yellow)">Sign in</span></button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ VERIFY EMAIL ============ -->
+<div id="view-verify" class="auth-view">
+  <div class="login-card reveal">
+    <div class="wordmark">VIVISION<em>.</em></div>
+    <h2>Check your email</h2>
+    <p class="sub">We sent a 6-digit code to <span id="verify-email-label" style="color:var(--text)"></span></p>
+    <form id="verify-form" novalidate>
+      <div class="field">
+        <label for="v-code">Verification code</label>
+        <input id="v-code" class="code-input" type="text" inputmode="numeric" maxlength="6" required placeholder="••••••">
+      </div>
+      <div class="msg error" id="verify-error"></div>
+      <button type="submit" class="btn-primary" id="verify-submit">Verify email</button>
+    </form>
+    <div class="login-foot">
+      <button type="button" id="verify-back">← Use a different email</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ FORGOT PASSWORD ============ -->
+<div id="view-forgot" class="auth-view">
+  <div class="login-card reveal">
+    <div class="wordmark">VIVISION<em>.</em></div>
+    <h2>Forgot password</h2>
+    <p class="sub">Enter your email and we'll send you a reset code.</p>
+    <form id="forgot-form" novalidate>
+      <div class="field">
+        <label for="fg-email">Email</label>
+        <input id="fg-email" type="email" required autocomplete="email" placeholder="you@company.com">
+      </div>
+      <div class="msg error" id="forgot-error"></div>
+      <button type="submit" class="btn-primary" id="forgot-submit">Send reset code</button>
+    </form>
+    <div class="login-foot">
+      <button type="button" id="forgot-to-login">← Back to sign in</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ RESET PASSWORD ============ -->
+<div id="view-reset" class="auth-view">
+  <div class="login-card reveal">
+    <div class="wordmark">VIVISION<em>.</em></div>
+    <h2>Set a new password</h2>
+    <p class="sub">Enter the code we emailed to <span id="reset-email-label" style="color:var(--text)"></span></p>
+    <form id="reset-form" novalidate>
+      <div class="field">
+        <label for="r-code">Reset code</label>
+        <input id="r-code" class="code-input" type="text" inputmode="numeric" maxlength="6" required placeholder="••••••">
+      </div>
+      <div class="field">
+        <label for="r-password">New password</label>
+        <input id="r-password" type="password" required autocomplete="new-password" placeholder="At least 6 characters">
+      </div>
+      <div class="msg error" id="reset-error"></div>
+      <button type="submit" class="btn-primary" id="reset-submit">Update password</button>
+    </form>
+    <div class="login-foot">
+      <button type="button" id="reset-to-login">← Back to sign in</button>
+    </div>
+  </div>
+</div>
+
+<!-- ============ DASHBOARD ============ -->
+<div id="view-dash">
+  <div class="dash-inner">
+    <div class="dash-top">
+      <div class="wordmark" style="font-size:15px">VIVISION<em>.</em></div>
+      <button class="btn-quiet" id="signout-btn">Sign out</button>
+    </div>
+    <div class="dash-head">
+      <div>
+        <h1>Your autopilot</h1>
+        <div class="who">
+          <span id="dash-email"></span>
+          <span class="chip" id="dash-status"></span>
+        </div>
+      </div>
+      <div class="dash-actions">
+        <button class="btn-ghost" id="edit-btn">Edit settings</button>
+      </div>
+    </div>
+
+    <div id="summary-wrap">
+      <div class="micro" style="color:var(--yellow);margin-bottom:18px">Configuration</div>
+      <div class="kv" id="config-kv"></div>
+    </div>
+
+    <div id="edit-wrap">
+      <div class="micro" style="color:var(--yellow);margin-bottom:26px">Edit configuration</div>
+      <form id="edit-form" novalidate></form>
+    </div>
+    <div class="msg success" id="save-msg" style="max-width:560px;margin-top:18px">Settings saved.</div>
+
+    <div class="section-h">
+      <h2>Post history</h2>
+      <span class="micro" id="post-count"></span>
+    </div>
+    <div class="posts" id="posts"></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const WEBHOOK_URL = "https://vivisionconsulting.app.n8n.cloud/webhook/linkedin-intake";
+const DASHBOARD_API_URL = "https://vivisionconsulting.app.n8n.cloud/webhook/linkedin-dashboard";
+const AUTH_API_URL = "https://vivisionconsulting.app.n8n.cloud/webhook/linkedin-auth";
+const CONNECT_LINKEDIN_URL = "https://www.linkedin.com/oauth/v2/authorization?response_type=code&client_id=785de5xb8g1n8i&redirect_uri=https%3A%2F%2Fvivisionconsulting.app.n8n.cloud%2Fwebhook%2Flinkedin-oauth-callback&scope=openid%20profile%20w_member_social";
+
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const wordCount = t => (t || "").trim().split(/\s+/).filter(Boolean).length;
+
+/* ---------- data ---------- */
+const LANGUAGES = [
+  ["English (Canada)","🇨🇦"],["English (United States)","🇺🇸"],["English (United Kingdom)","🇬🇧"],["English (Australia)","🇦🇺"],["English (Ireland)","🇮🇪"],["English (New Zealand)","🇳🇿"],
+  ["Français (Canada)","🇨🇦"],["Français (France)","🇫🇷"],["Français (Belgique)","🇧🇪"],["Français (Suisse)","🇨🇭"],
+  ["Español (España)","🇪🇸"],["Español (México)","🇲🇽"],["Español (Argentina)","🇦🇷"],["Español (Colombia)","🇨🇴"],
+  ["Deutsch (Deutschland)","🇩🇪"],["Deutsch (Österreich)","🇦🇹"],["Deutsch (Schweiz)","🇨🇭"],
+  ["Italiano","🇮🇹"],["Português (Portugal)","🇵🇹"],["Português (Brasil)","🇧🇷"],
+  ["Nederlands","🇳🇱"],["Nederlands (België)","🇧🇪"],["Svenska","🇸🇪"],["Norsk","🇳🇴"],["Dansk","🇩🇰"],["Suomi","🇫🇮"],
+  ["Polski","🇵🇱"],["Čeština","🇨🇿"],["Türkçe","🇹🇷"],["Ελληνικά","🇬🇷"],["العربية","🇸🇦"],["हिन्दी","🇮🇳"],
+  ["日本語","🇯🇵"],["한국어","🇰🇷"],["中文（简体）","🇨🇳"],["中文（繁體）","🇹🇼"]
+];
+const TIMEZONES = [
+  ["America/St_Johns","NT — St. John’s"],
+  ["America/Halifax","AT — Halifax"],
+  ["America/Toronto","ET — Toronto, New York"],
+  ["America/Winnipeg","CT — Winnipeg, Chicago"],
+  ["America/Edmonton","MT — Calgary, Denver"],
+  ["America/Vancouver","PT — Vancouver, Los Angeles"],
+  ["America/Anchorage","AKT — Anchorage"],
+  ["Pacific/Honolulu","HST — Honolulu"],
+  ["America/Mexico_City","CST — Mexico City"],
+  ["America/Sao_Paulo","BRT — São Paulo"],
+  ["Europe/London","GMT — London, Dublin"],
+  ["Europe/Paris","CET — Paris, Berlin, Madrid"],
+  ["Europe/Athens","EET — Athens, Helsinki"],
+  ["Europe/Moscow","MSK — Moscow"],
+  ["Asia/Dubai","GST — Dubai"],
+  ["Asia/Kolkata","IST — Mumbai, Delhi"],
+  ["Asia/Bangkok","ICT — Bangkok"],
+  ["Asia/Singapore","SGT — Singapore, Kuala Lumpur"],
+  ["Asia/Shanghai","CST — Beijing, Hong Kong"],
+  ["Asia/Tokyo","JST — Tokyo"],
+  ["Asia/Seoul","KST — Seoul"],
+  ["Australia/Sydney","AEST — Sydney, Melbourne"],
+  ["Pacific/Auckland","NZST — Auckland"]
+];
+const DAYS = ["mon","tue","wed","thu","fri","sat","sun"];
+const DAY_LABEL = {mon:"Mon",tue:"Tue",wed:"Wed",thu:"Thu",fri:"Fri",sat:"Sat",sun:"Sun"};
+
+function fillSelect(sel, options, def){
+  sel.innerHTML = options.map(o => `<option value="${esc(o.value)}"${o.value===def?" selected":""}>${esc(o.label)}</option>`).join("");
+}
+
+/* ---------- schedule picker ---------- */
+function SchedulePicker(container){
+  const state = { freq: "daily", dailyTime: "09:00", weeklyDay: "mon", weeklyTime: "09:00", customDays: {}, customTimes: {} };
+  container.innerHTML = `
+    <div style="display:flex;flex-direction:column;gap:18px">
+      <div class="seg" role="group" aria-label="Posting frequency">
+        <button type="button" data-freq="daily" aria-pressed="true">Daily</button>
+        <button type="button" data-freq="weekly" aria-pressed="false">Weekly</button>
+        <button type="button" data-freq="custom" aria-pressed="false">Custom</button>
+      </div>
+      <div data-block="daily" class="field">
+        <label>Post every day at</label>
+        <input type="time" value="09:00" data-daily-time style="max-width:180px">
+      </div>
+      <div data-block="weekly" style="display:none;flex-direction:column;gap:16px">
+        <div class="field"><label>Day of the week</label>
+          <div class="chips" data-weekly-days></div>
+        </div>
+        <div class="field"><label>At</label>
+          <input type="time" value="09:00" data-weekly-time style="max-width:180px">
+        </div>
+      </div>
+      <div data-block="custom" style="display:none;flex-direction:column;gap:16px">
+        <div class="field"><label>Pick your days</label>
+          <div class="chips" data-custom-days></div>
+        </div>
+        <div class="time-rows" data-custom-rows></div>
+      </div>
+    </div>`;
+  const segBtns = container.querySelectorAll("[data-freq]");
+  const blocks = { daily: $('[data-block="daily"]',container), weekly: $('[data-block="weekly"]',container), custom: $('[data-block="custom"]',container) };
+  const weeklyDaysEl = $("[data-weekly-days]",container);
+  const customDaysEl = $("[data-custom-days]",container);
+  const customRowsEl = $("[data-custom-rows]",container);
+  const dailyTimeEl = $("[data-daily-time]",container);
+  const weeklyTimeEl = $("[data-weekly-time]",container);
+
+  weeklyDaysEl.innerHTML = DAYS.map(d => `<button type="button" data-day="${d}" aria-pressed="${d==="mon"}">${DAY_LABEL[d]}</button>`).join("");
+  customDaysEl.innerHTML = DAYS.map(d => `<button type="button" data-day="${d}" aria-pressed="false">${DAY_LABEL[d]}</button>`).join("");
+
+  function renderFreq(){
+    segBtns.forEach(b => b.setAttribute("aria-pressed", String(b.dataset.freq === state.freq)));
+    for (const k in blocks) blocks[k].style.display = k === state.freq ? "flex" : "none";
+  }
+  function renderWeekly(){
+    weeklyDaysEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.day === state.weeklyDay)));
+  }
+  function renderCustom(){
+    customDaysEl.querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", String(!!state.customDays[b.dataset.day])));
+    customRowsEl.innerHTML = DAYS.filter(d => state.customDays[d]).map(d =>
+      `<div class="time-row"><span class="day-name">${DAY_LABEL[d]}</span><input type="time" data-day="${d}" value="${esc(state.customTimes[d] || "09:00")}" aria-label="Time for ${DAY_LABEL[d]}"></div>`).join("");
+    customRowsEl.querySelectorAll("input").forEach(inp => inp.addEventListener("change", () => { state.customTimes[inp.dataset.day] = inp.value || "09:00"; }));
+  }
+  segBtns.forEach(b => b.addEventListener("click", () => { state.freq = b.dataset.freq; renderFreq(); }));
+  weeklyDaysEl.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if(!b) return; state.weeklyDay = b.dataset.day; renderWeekly(); });
+  customDaysEl.addEventListener("click", e => { const b = e.target.closest("[data-day]"); if(!b) return; const d = b.dataset.day; state.customDays[d] = !state.customDays[d]; if(state.customDays[d] && !state.customTimes[d]) state.customTimes[d] = "09:00"; renderCustom(); });
+  dailyTimeEl.addEventListener("change", () => { state.dailyTime = dailyTimeEl.value || "09:00"; });
+  weeklyTimeEl.addEventListener("change", () => { state.weeklyTime = weeklyTimeEl.value || "09:00"; });
+  renderFreq(); renderWeekly(); renderCustom();
+
+  return {
+    get: () => {
+      let schedule;
+      if (state.freq === "daily") schedule = DAYS.map(d => ({day:d, time:state.dailyTime}));
+      else if (state.freq === "weekly") schedule = [{day:state.weeklyDay, time:state.weeklyTime}];
+      else schedule = DAYS.filter(d => state.customDays[d]).map(d => ({day:d, time:state.customTimes[d] || "09:00"}));
+      return { frequency: state.freq, schedule };
+    },
+    validate: () => {
+      if (state.freq === "custom" && !DAYS.some(d => state.customDays[d])) return "Pick at least one day for your custom schedule.";
+      return null;
+    },
+    set: (frequency, schedule) => {
+      let sch = schedule;
+      if (typeof sch === "string") { try { sch = JSON.parse(sch); } catch(e){ sch = []; } }
+      if (!Array.isArray(sch)) sch = [];
+      state.freq = ["daily","weekly","custom"].includes(frequency) ? frequency : "daily";
+      if (state.freq === "daily") { state.dailyTime = (sch[0] && sch[0].time) || "09:00"; dailyTimeEl.value = state.dailyTime; }
+      else if (state.freq === "weekly") { state.weeklyDay = (sch[0] && sch[0].day) || "mon"; state.weeklyTime = (sch[0] && sch[0].time) || "09:00"; weeklyTimeEl.value = state.weeklyTime; }
+      else { state.customDays = {}; state.customTimes = {}; sch.forEach(it => { if (DAYS.includes(it.day)) { state.customDays[it.day] = true; state.customTimes[it.day] = it.time || "09:00"; } }); }
+      renderFreq(); renderWeekly(); renderCustom();
+    }
+  };
+}
+
+/* ---------- shared config form (used by landing + edit mode) ---------- */
+const CONFIG_FIELDS_HTML = `
+  <div class="form-section">
+    <div class="micro">Basics</div>
+    <div class="two-col">
+      <div class="field"><label>Language &amp; region</label><select data-name="language"></select></div>
+      <div class="field"><label>Time zone</label><select data-name="timezone"></select></div>
+    </div>
+  </div>
+  <div class="form-section">
+    <div class="micro">Posting schedule</div>
+    <div data-schedule></div>
+  </div>
+  <div class="form-section">
+    <div class="micro">Content</div>
+    <div class="field"><label>Content topic</label><input type="text" data-name="content_type"></div>
+    <div class="field"><label>Main goal</label><textarea data-name="goal" rows="3"></textarea><div class="counter" data-counter-for="goal">0 / 120 words</div></div>
+    <div class="field"><label>Tone</label>
+      <select data-name="tone">
+        <option value="professional">Professional</option><option value="conversational">Conversational</option>
+        <option value="bold">Bold</option><option value="friendly">Friendly</option><option value="inspirational">Inspirational</option>
+      </select>
+    </div>
+    <div class="field"><label>Theme of contents</label><textarea data-name="theme" rows="5"></textarea><div class="counter" data-counter-for="theme">0 / 500 words</div></div>
+    <div class="field"><label>Additional instructions</label><textarea data-name="additional" rows="3"></textarea></div>
+  </div>`;
+
+const WORD_LIMITS = { goal: 120, theme: 500 };
+
+function wireCounters(root){
+  root.querySelectorAll("[data-counter-for]").forEach(counter => {
+    const name = counter.dataset.counterFor;
+    const input = root.querySelector(`[data-name="${name}"]`);
+    const limit = WORD_LIMITS[name];
+    const update = () => {
+      const n = wordCount(input.value);
+      counter.textContent = `${n} / ${limit} words`;
+      counter.classList.toggle("over", n > limit);
+    };
+    input.addEventListener("input", update);
+    update();
+  });
+}
+function checkLimits(root){
+  for (const name in WORD_LIMITS){
+    const input = root.querySelector(`[data-name="${name}"]`);
+    if (input && wordCount(input.value) > WORD_LIMITS[name])
+      return `“${name === "goal" ? "Main goal" : "Theme of contents"}” is over the ${WORD_LIMITS[name]}-word limit.`;
+  }
+  return null;
+}
+function readConfigFields(root, picker){
+  const v = n => { const el = root.querySelector(`[data-name="${n}"]`); return el ? el.value : ""; };
+  const s = picker.get();
+  return {
+    language: v("language"), timezone: v("timezone"),
+    frequency: s.frequency, schedule: JSON.stringify(s.schedule),
+    content_type: v("content_type").trim(), goal: v("goal").trim(),
+    tone: v("tone"), theme: v("theme").trim(), additional: v("additional").trim()
+  };
+}
+function setConfigFields(root, picker, cfg){
+  cfg = cfg || {};
+  const set = (n, val) => { const el = root.querySelector(`[data-name="${n}"]`); if (el && val != null) el.value = val; };
+  set("language", cfg.language); set("timezone", cfg.timezone);
+  set("content_type", cfg.content_type); set("goal", cfg.goal);
+  set("tone", cfg.tone); set("theme", cfg.theme); set("additional", cfg.additional);
+  picker.set(cfg.frequency, cfg.schedule);
+  root.querySelectorAll("[data-counter-for]").forEach(c => {
+    const input = root.querySelector(`[data-name="${c.dataset.counterFor}"]`);
+    input.dispatchEvent(new Event("input"));
+  });
+}
+
+/* ---------- session (memory only) ---------- */
+let session = null; // { email, password, config, posts }
+
+/* ---------- routing ---------- */
+const views = { landing: $("#view-landing"), login: $("#view-login"), signup: $("#view-signup"), verify: $("#view-verify"), forgot: $("#view-forgot"), reset: $("#view-reset"), dash: $("#view-dash") };
+function showView(name){
+  views.landing.style.display = name === "landing" ? "grid" : "none";
+  ["login","signup","verify","forgot","reset","dash"].forEach(k => views[k].classList.toggle("show", k === name));
+  window.scrollTo(0, 0);
+}
+function route(){
+  if (location.hash === "#setup") showView("landing");
+  else showView(session ? "dash" : "login");
+}
+window.addEventListener("hashchange", route);
+
+/* ---------- landing setup form ---------- */
+const setupForm = $("#setup-form");
+fillSelect($("#f-language"), LANGUAGES.map(([name, flag]) => ({value:name, label:`${flag}  ${name}`})), "English (Canada)");
+fillSelect($("#f-timezone"), TIMEZONES.map(([value, label]) => ({value, label})), "America/Toronto");
+const setupPicker = SchedulePicker($("[data-schedule]", setupForm));
+wireCounters(setupForm);
+
+setupForm.addEventListener("submit", async e => {
+  e.preventDefault();
+  const errEl = $("#setup-error");
+  errEl.classList.remove("show");
+  const email = $("#f-email").value.trim().toLowerCase();
+  let err = null;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) err = "Please enter a valid email address.";
+  if (!err && !$("#f-topic").value.trim()) err = "Please enter your content topic.";
+  if (!err && !$("#f-goal").value.trim()) err = "Please describe your main goal.";
+  if (!err && !$("#f-theme").value.trim()) err = "Please describe the theme of your contents.";
+  if (!err) err = setupPicker.validate();
+  if (!err) err = checkLimits(setupForm);
+  if (err) { errEl.textContent = err; errEl.classList.add("show"); return; }
+
+  const payload = Object.assign({ email }, readConfigFields(setupForm, setupPicker));
+  const btn = $("#setup-submit");
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const res = await fetch(WEBHOOK_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(payload) });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    $("#connect-btn").href = CONNECT_LINKEDIN_URL + "&state=" + encodeURIComponent(email);
+    $("#setup-wrap").style.display = "none";
+    $("#setup-success").classList.add("show");
+    window.scrollTo(0, 0);
+  } catch (ex) {
+    errEl.textContent = "Something went wrong saving your configuration. Please try again.";
+    errEl.classList.add("show");
+  } finally {
+    btn.disabled = false; btn.textContent = "Save configuration";
+  }
+});
+
+/* ---------- login ---------- */
+$("#login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const errEl = $("#login-error");
+  errEl.classList.remove("show");
+  $("#login-success").classList.remove("show");
+  const email = $("#l-email").value.trim().toLowerCase();
+  const password = $("#l-password").value;
+  if (!email || !password) { errEl.textContent = "Enter your email and password."; errEl.classList.add("show"); return; }
+  const btn = $("#login-submit");
+  btn.disabled = true; btn.textContent = "Signing in…";
+  try {
+    const res = await fetch(DASHBOARD_API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({ email, password }) });
+    if (res.status === 401) throw new Error("auth");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error("auth");
+    session = { email, password, config: data.config || {}, posts: Array.isArray(data.posts) ? data.posts : [] };
+    renderDashboard();
+    showView("dash");
+  } catch (ex) {
+    errEl.textContent = ex.message === "auth" ? "Invalid email or password." : "Couldn’t reach the server. Please try again.";
+    errEl.classList.add("show");
+  } finally {
+    btn.disabled = false; btn.textContent = "Sign in";
+  }
+});
+
+/* ---------- dashboard ---------- */
+function scheduleLabel(cfg){
+  let sch = cfg.schedule;
+  if (typeof sch === "string") { try { sch = JSON.parse(sch); } catch(e){ sch = null; } }
+  if (!Array.isArray(sch) || !sch.length) return "—";
+  if (cfg.frequency === "daily") return "Daily · " + (sch[0].time || "09:00");
+  return sch.map(it => `${DAY_LABEL[it.day] || it.day} ${it.time || ""}`.trim()).join(" · ");
+}
+function fmtDate(v){
+  if (!v) return "—";
+  const d = new Date(v);
+  if (isNaN(d)) return esc(v);
+  return d.toLocaleDateString("en-CA", { year:"numeric", month:"short", day:"numeric" });
+}
+function fmtDateTime(v){
+  if (!v) return "—";
+  const d = new Date(v);
+  if (isNaN(d)) return esc(v);
+  return d.toLocaleDateString("en-CA", { year:"numeric", month:"short", day:"numeric" }) + " · " +
+         d.toLocaleTimeString("en-CA", { hour:"2-digit", minute:"2-digit" });
+}
+function tzLabel(value){
+  const found = TIMEZONES.find(([v]) => v === value);
+  return found ? found[1] : (value || "—");
+}
+function renderDashboard(){
+  const cfg = session.config || {};
+  $("#dash-email").textContent = session.email;
+  const st = (cfg.status || "pending").toLowerCase();
+  const stEl = $("#dash-status");
+  stEl.className = "chip " + (st === "active" ? "ok active" : (st === "pending" ? "warn" : "bad"));
+  stEl.innerHTML = '<span class="dot"></span>' + esc(st.charAt(0).toUpperCase() + st.slice(1));
+  const rows = [
+    ["Language", cfg.language],
+    ["Time zone", tzLabel(cfg.timezone)],
+    ["Schedule", scheduleLabel(cfg)],
+    ["Topic", cfg.content_type],
+    ["Tone", cfg.tone ? cfg.tone.charAt(0).toUpperCase() + cfg.tone.slice(1) : null],
+    ["Goal", cfg.goal],
+    ["Themes", cfg.theme],
+    ["Last posted", cfg.last_posted_at ? fmtDateTime(cfg.last_posted_at) : "—"],
+    ["Member since", cfg.member_since || cfg.created_at ? fmtDate(cfg.member_since || cfg.created_at) : "—"],
+    ["Subscription", cfg.is_admin ? "Admin · unlimited"
+      : (cfg.days_left == null ? "—"
+        : (cfg.days_left <= 0 ? "Expired — posting paused. Check your email for the renewal invoice."
+          : cfg.days_left + " days left · until " + fmtDate(cfg.subscription_ends_at)))]
+  ];
+  $("#config-kv").innerHTML = rows.map(([k, v]) =>
+    `<div class="k">${esc(k)}</div><div class="v">${v ? esc(v) : "<span style='color:var(--faint)'>—</span>"}</div>`).join("");
+
+  const posts = session.posts || [];
+  $("#post-count").textContent = posts.length ? posts.length + (posts.length === 1 ? " post" : " posts") : "";
+  $("#posts").innerHTML = posts.length ? posts.map(p => {
+    const ok = (p.status || "").toLowerCase() === "posted";
+    const text = (p.text || "");
+    const summary = text.length > 220 ? text.slice(0, 220).trimEnd() + "…" : text;
+    return `<article class="post">
+      <div class="post-meta">
+        <span class="chip ${ok ? "ok" : "bad"}"><span class="dot"></span>${ok ? "Posted" : "Failed"}</span>
+        <span class="post-date">${fmtDateTime(p.created_at)}</span>
+      </div>
+      <p>${esc(summary)}</p>
+      ${!ok && p.error ? `<div class="err">${esc(p.error)}</div>` : ""}
+      ${ok && p.url ? `<a class="view" href="${esc(p.url)}" target="_blank" rel="noopener noreferrer">View on LinkedIn →</a>` : ""}
+    </article>`;
+  }).join("") : `<div class="empty">No posts yet. Your first one is on its way.</div>`;
+  exitEditMode();
+}
+
+/* edit mode */
+let editPicker = null;
+function enterEditMode(){
+  const form = $("#edit-form");
+  form.innerHTML = CONFIG_FIELDS_HTML + `
+    <div class="submit-row">
+      <div class="msg error" id="edit-error"></div>
+      <div class="edit-actions">
+        <button type="submit" class="btn-primary" id="edit-save">Save changes</button>
+        <button type="button" class="btn-quiet" id="edit-cancel">Cancel</button>
+      </div>
+    </div>`;
+  fillSelect($('[data-name="language"]', form), LANGUAGES.map(([name, flag]) => ({value:name, label:`${flag}  ${name}`})), "English (Canada)");
+  fillSelect($('[data-name="timezone"]', form), TIMEZONES.map(([value, label]) => ({value, label})), "America/Toronto");
+  editPicker = SchedulePicker($("[data-schedule]", form));
+  wireCounters(form);
+  setConfigFields(form, editPicker, session.config);
+  $("#edit-cancel").addEventListener("click", exitEditMode);
+  $("#summary-wrap").style.display = "none";
+  $("#edit-wrap").classList.add("show");
+  $("#save-msg").classList.remove("show");
+  $("#edit-btn").style.visibility = "hidden";
+}
+function exitEditMode(){
+  $("#edit-wrap").classList.remove("show");
+  $("#summary-wrap").style.display = "block";
+  $("#edit-btn").style.visibility = "visible";
+}
+$("#edit-btn").addEventListener("click", enterEditMode);
+
+$("#edit-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = $("#edit-form");
+  const errEl = $("#edit-error");
+  errEl.classList.remove("show");
+  let err = editPicker.validate() || checkLimits(form);
+  if (err) { errEl.textContent = err; errEl.classList.add("show"); return; }
+  const config = readConfigFields(form, editPicker);
+  const btn = $("#edit-save");
+  btn.disabled = true; btn.textContent = "Saving…";
+  try {
+    const res = await fetch(DASHBOARD_API_URL, { method:"POST", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ email: session.email, password: session.password, action: "update", config }) });
+    if (res.status === 401) throw new Error("auth");
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    if (!data || !data.ok) throw new Error("auth");
+    session.config = data.config || config;
+    if (Array.isArray(data.posts)) session.posts = data.posts;
+    renderDashboard();
+    const msg = $("#save-msg");
+    msg.classList.add("show");
+    setTimeout(() => msg.classList.remove("show"), 3500);
+  } catch (ex) {
+    errEl.textContent = ex.message === "auth" ? "Your session is no longer valid. Please sign in again." : "Couldn’t save your changes. Please try again.";
+    errEl.classList.add("show");
+  } finally {
+    btn.disabled = false; btn.textContent = "Save changes";
+  }
+});
+
+$("#signout-btn").addEventListener("click", () => {
+  session = null;
+  $("#l-password").value = "";
+  location.hash = "";
+  route();
+});
+
+/* ---------- auth flows (signup / verify / forgot / reset) ---------- */
+let pendingEmail = null;
+let resetEmail = null;
+
+async function authPost(body){
+  const res = await fetch(AUTH_API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify(body) });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.ok) throw new Error((data && data.error) || "Something went wrong. Please try again.");
+  return data;
+}
+function showErr(id, msg){ const el = $(id); el.textContent = msg; el.classList.add("show"); }
+function hideErr(id){ $(id).classList.remove("show"); }
+async function withBusy(btnId, busyText, fn){
+  const btn = $(btnId); const orig = btn.textContent;
+  btn.disabled = true; btn.textContent = busyText;
+  try { await fn(); } finally { btn.disabled = false; btn.textContent = orig; }
+}
+
+$("#goto-signup").addEventListener("click", () => showView("signup"));
+$("#goto-forgot").addEventListener("click", () => showView("forgot"));
+$("#signup-to-login").addEventListener("click", () => showView("login"));
+$("#verify-back").addEventListener("click", () => showView("signup"));
+$("#forgot-to-login").addEventListener("click", () => showView("login"));
+$("#reset-to-login").addEventListener("click", () => showView("login"));
+
+$("#signup-form").addEventListener("submit", e => {
+  e.preventDefault();
+  hideErr("#signup-error");
+  const email = $("#s-email").value.trim().toLowerCase();
+  const password = $("#s-password").value;
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("#signup-error", "Please enter a valid email address.");
+  if (!password || password.length < 6) return showErr("#signup-error", "Password must be at least 6 characters.");
+  withBusy("#signup-submit", "Creating…", async () => {
+    try {
+      await authPost({ action:"signup", email, password });
+      pendingEmail = email;
+      $("#verify-email-label").textContent = email;
+      $("#v-code").value = "";
+      showView("verify");
+    } catch (ex) { showErr("#signup-error", ex.message); }
+  });
+});
+
+$("#verify-form").addEventListener("submit", e => {
+  e.preventDefault();
+  hideErr("#verify-error");
+  const code = $("#v-code").value.trim();
+  if (!/^\d{6}$/.test(code)) return showErr("#verify-error", "Enter the 6-digit code from your email.");
+  withBusy("#verify-submit", "Verifying…", async () => {
+    try {
+      await authPost({ action:"verify", email: pendingEmail, code });
+      const emailInput = $("#f-email");
+      emailInput.value = pendingEmail;
+      emailInput.readOnly = true;
+      showView("landing");
+    } catch (ex) { showErr("#verify-error", ex.message); }
+  });
+});
+
+$("#forgot-form").addEventListener("submit", e => {
+  e.preventDefault();
+  hideErr("#forgot-error");
+  const email = $("#fg-email").value.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showErr("#forgot-error", "Please enter a valid email address.");
+  withBusy("#forgot-submit", "Sending…", async () => {
+    try {
+      await authPost({ action:"forgot", email });
+      resetEmail = email;
+      $("#reset-email-label").textContent = email;
+      $("#r-code").value = ""; $("#r-password").value = "";
+      showView("reset");
+    } catch (ex) { showErr("#forgot-error", ex.message); }
+  });
+});
+
+$("#reset-form").addEventListener("submit", e => {
+  e.preventDefault();
+  hideErr("#reset-error");
+  const code = $("#r-code").value.trim();
+  const newPass = $("#r-password").value;
+  if (!/^\d{6}$/.test(code)) return showErr("#reset-error", "Enter the 6-digit code from your email.");
+  if (!newPass || newPass.length < 6) return showErr("#reset-error", "Password must be at least 6 characters.");
+  withBusy("#reset-submit", "Updating…", async () => {
+    try {
+      await authPost({ action:"reset", email: resetEmail, code, new_password: newPass });
+      const ok = $("#login-success");
+      ok.textContent = "Password updated. Sign in with your new password.";
+      ok.classList.add("show");
+      $("#l-email").value = resetEmail;
+      $("#l-password").value = "";
+      showView("login");
+    } catch (ex) { showErr("#reset-error", ex.message); }
+  });
+});
+
+/* marker word color flip after highlight lands */
+setTimeout(() => $("#markword").classList.add("marked"), 1100);
+
+route();
+</script>
+</body>
+</html>
